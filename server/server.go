@@ -6,17 +6,29 @@ import (
 	"log"
 	"net"
 	"google.golang.org/grpc"
-	
+	"Auth/auth"
 
 )
 type server struct {
 	auth.UnimplementedAuthServiceServer
 }
 
-func (s *server) SendString(ctx context.Context, req *auth.SendStringRequest) (*auth.SendStringResponse, error) {
-	log.Print("Received string:", req.GetValue())
-	return &auth.SendStringResponse{
-		Acknowledgment: "Received: " + req.GetValue() + "Well, guess it works now",
+type LogData struct{
+	Email string `json:"email"`
+	Password string `json:"password"` 
+}
+func (s *server) SendUserLogData(ctx context.Context, req *auth.UserLogDataRequest) (*auth.UserLogDataResponse, error) {
+	log.Print("Received string:", req.GetEmail())
+	userData := LogData{
+        Email:    req.GetEmail(),
+        Password: req.GetPassword(), // Note: In real implementation, password should be hashed
+    }
+	token, err := middleware.CreateToken(middleware.UserLog(userData))
+	if err != nil{
+		log.Fatal("Some shit occured", err)
+	}
+	return &auth.UserLogDataResponse{
+		Token :token,
 	}, nil
 }
 
